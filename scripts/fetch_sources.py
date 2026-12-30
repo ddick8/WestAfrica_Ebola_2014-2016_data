@@ -177,6 +177,16 @@ def main() -> int:
                 problems += 1
                 continue
             n, sha, md5 = digests(dest)
+            held = manifest.get(key)
+            if held and held.get("sha256") == sha:
+                # Same bytes as recorded (e.g. the uncommitted tarball re-fetched
+                # in a fresh clone): keep the original retrieval record.
+                print(f"fetched  {source_id}/{fname}  identical to the manifest record")
+                continue
+            if held:
+                print(f"CHANGED  {source_id}/{fname}: sha256 differs from the manifest "
+                      f"record of {held.get('retrieved_utc')}; the record is replaced")
+                problems += 1
             match = "" if pub_md5 is None else str(md5 == pub_md5).lower()
             manifest[key] = {
                 "source_id": source_id, "file": fname, "url": url, "final_url": final,
