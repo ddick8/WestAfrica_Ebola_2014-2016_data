@@ -22,19 +22,26 @@
 #   --smooth=spline     cubic smoothing spline (stats::smooth.spline, spar 0.5),
 #                       floored at zero, like CDC's smooth curves. Or --smooth=mean3
 #                       (3-week centred mean) or --smooth=none.
-#   --out=figures/cdc_style_weekly_cases
+#   --out=figures/cdc_style_weekly_cases   (a relative path is taken from the
+#                       repository root)
+#   --root=<path>       the repository root; found from this script's location
+#                       when not given
 #
-# Usage (from the repository root):
+# Usage (from any folder, or source() it in RStudio):
 #   Rscript scripts/figure_cdc_style.R
 #   Rscript scripts/figure_cdc_style.R --cases=cp --out=figures/cdc_style_weekly_cases_cp
 #
-# Requires R >= 4.1 with ggplot2 (>= 3.4).
+# Requires R >= 4.2 and ggplot2 >= 3.4 (tested with 3.4.4 and 4.0.3).
 
+if (!requireNamespace("ggplot2", quietly = TRUE))
+  stop("this script needs the ggplot2 package: install.packages(\"ggplot2\")")
+if (packageVersion("ggplot2") < "3.4.0")
+  stop("this script needs ggplot2 >= 3.4.0; found ", packageVersion("ggplot2"))
 suppressPackageStartupMessages(library(ggplot2))
 
 # ---- options ---------------------------------------------------------------
 opts <- list(date = "report", cases = "all", smooth = "spline",
-             out = "figures/cdc_style_weekly_cases")
+             out = "figures/cdc_style_weekly_cases", root = "")
 allowed <- list(date = c("report", "onset"), cases = c("all", "cp"),
                 smooth = c("spline", "mean3", "none"))
 for (a in commandArgs(trailingOnly = TRUE)) {
@@ -45,8 +52,27 @@ for (a in commandArgs(trailingOnly = TRUE)) {
   opts[[m[2]]] <- m[3]
 }
 
-src <- "raw/garske2017_linelist/rstb20160308_si_001.csv"
-if (!file.exists(src)) stop("missing ", src, "; run from the repository root")
+# ---- locate the repository -------------------------------------------------
+# The repository root is the folder above scripts/. Found from source()'s ofile
+# when sourced (checked first: a sourcing session's own --file= names a
+# different script), else from Rscript's --file=, else the working directory.
+this_script <- function() {
+  for (i in rev(seq_len(sys.nframe()))) {
+    f <- sys.frame(i)$ofile
+    if (!is.null(f)) return(normalizePath(f))
+  }
+  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+  if (length(f) == 1) normalizePath(f) else NA_character_
+}
+root <- if (nzchar(opts$root)) opts$root else {
+  s <- this_script()
+  if (!is.na(s) && basename(dirname(s)) == "scripts") dirname(dirname(s)) else getwd()
+}
+in_root <- function(p) if (grepl("^([A-Za-z]:)?[/\\\\]", p)) p else file.path(root, p)
+
+src <- in_root("raw/garske2017_linelist/rstb20160308_si_001.csv")
+if (!file.exists(src)) stop("missing ", src, "; pass --root=<repository root>")
+out <- in_root(opts$out)
 
 WINDOW <- as.Date(c("2014-03-01", "2015-07-31"))  # CDC figure's x range
 COUNTRIES <- c("Guinea", "Liberia", "Sierra Leone")
@@ -120,8 +146,18 @@ title <- if (opts$date == "report") {
 y_lab <- if (opts$date == "report") "Reported no. of new cases of Ebola per week" else
   "No. of new cases of Ebola per week of onset"
 
-month_lab <- function(x) ifelse(format(x, "%m") == "01" | x == min(x, na.rm = TRUE),
-                                format(x, "%b\n%Y"), format(x, "%b"))
+# English month names whatever the system locale (format "%b" follows it).
+month_lab <- function(x) {
+  mon <- month.abb[as.integer(format(x, "%m"))]
+  ifelse(format(x, "%m") == "01" | x == min(x, na.rm = TRUE),
+         paste0(mon, "\n", format(x, "%Y")), mon)
+}
+# ggplot2 3.5 moved in-panel legends to legend.position.inside.
+legend_inside <- if (packageVersion("ggplot2") >= "3.5.0") {
+  theme(legend.position = "inside", legend.position.inside = c(0.88, 0.80))
+} else {
+  theme(legend.position = c(0.88, 0.80))
+}
 p <- ggplot(counts, aes(week_start, plotted, linetype = country)) +
   geom_line(colour = BLUE, linewidth = 0.75) +
   geom_text(data = labels_df, aes(label = country), colour = INK, size = 3.3,
@@ -143,19 +179,25 @@ p <- ggplot(counts, aes(week_start, plotted, linetype = country)) +
         axis.line = element_line(colour = INK, linewidth = 0.4),
         axis.ticks = element_line(colour = INK, linewidth = 0.4),
         axis.ticks.length = unit(-3, "pt"),
-        legend.position = "inside", legend.position.inside = c(0.88, 0.80),
         legend.text = element_text(colour = INK, size = 9.5),
         legend.key.width = unit(26, "pt"),
-        plot.margin = margin(10, 14, 8, 10))
+        plot.margin = margin(10, 14, 8, 10)) +
+  legend_inside
 
-dir.create(dirname(opts$out), showWarnings = FALSE, recursive = TRUE)
-ggsave(paste0(opts$out, ".png"), p, width = 10, height = 6.2, dpi = 200, bg = "white")
-con <- file(paste0(opts$out, ".csv"), open = "wb")  # "\n" line endings everywhere
+# Build the plot before writing anything, so an error cannot leave a partial
+# file. pdf(NULL) gives it a device that writes nothing (the default device
+# would leave an Rplots.pdf in the working folder).
+pdf(NULL)
+invisible(ggplotGrob(p))
+invisible(dev.off())
+dir.create(dirname(out), showWarnings = FALSE, recursive = TRUE)
+ggsave(paste0(out, ".png"), p, width = 10, height = 6.2, dpi = 200, bg = "white")
+con <- file(paste0(out, ".csv"), open = "wb")  # "\n" line endings everywhere
 write.csv(transform(counts, week_start = format(week_start, "%Y-%m-%d")), con, row.names = FALSE)
 close(con)
 
 cat(sprintf("wrote %s.png and %s.csv (date=%s, cases=%s, smooth=%s)\n",
-            opts$out, opts$out, opts$date, opts$cases, opts$smooth))
+            out, out, opts$date, opts$cases, opts$smooth))
 for (i in seq_len(nrow(peaks)))
   cat(sprintf("  %-12s plotted peak %4.0f in week of %s (raw max %d)\n", peaks$country[i],
               peaks$plotted[i], format(peaks$week_start[i]),

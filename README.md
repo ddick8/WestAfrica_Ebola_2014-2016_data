@@ -61,9 +61,9 @@ scripts/                    fetch, extract, export and inventory (below)
 
 ## Reproduce
 
-Requires Python 3.10+ with `pandas` and `openpyxl`; R 4.1+ for the Sierra Leone
-export, with `ggplot2` for the figure; and `pdftotext` (optional; used to read
-the final total from the PDF).
+Requires Python 3.10+ with `pandas` and `openpyxl`; R 4.2+ for the Sierra Leone
+export, with `ggplot2` 3.4+ for the figure; and `pdftotext` (optional; used to
+read the final total from the PDF).
 Run from the repository root:
 
 ```sh
