@@ -54,14 +54,16 @@ raw/<source_id>/extract/    members copied byte-exact out of an archived tarball
 raw/MANIFEST.csv            url, retrieval time, bytes, sha256, md5, publisher md5 + match
 raw/EXTRACT_MANIFEST.csv    sha256 of every extracted member, and its archive
 data/                       plain-CSV exports of data held in other formats
+figures/                    generated figures, each with a CSV of the numbers plotted
 docs/INVENTORY.md           generated measurements of every source
 scripts/                    fetch, extract, export and inventory (below)
 ```
 
 ## Reproduce
 
-Requires Python 3.10+ with `pandas` and `openpyxl`, R for the Sierra Leone
-export, and `pdftotext` (optional; used to read the final total from the PDF).
+Requires Python 3.10+ with `pandas` and `openpyxl`; R 4.1+ for the Sierra Leone
+export, with `ggplot2` for the figure; and `pdftotext` (optional; used to read
+the final total from the PDF).
 Run from the repository root:
 
 ```sh
@@ -76,6 +78,42 @@ python -I scripts/inventory.py --root .               # -> docs/INVENTORY.md
 later date it verifies the archive rather than replacing it. The 66 MB Rivers
 tarball is fetched but not committed (see SOURCES.md); its extract is
 committed.
+
+## CDC-style figure
+
+![Weekly reported Ebola cases by country, March 2014 to July 2015](figures/cdc_style_weekly_cases.png)
+
+`scripts/figure_cdc_style.R` draws weekly cases per country from March 2014 to
+July 2015. It uses the layout of CDC's
+[MMWR Suppl 2016;65(3), Figure 1](https://www.cdc.gov/mmwr/volumes/65/su/su6503a2.htm)
+(Bell et al.) and the Garske line list. It writes
+`figures/cdc_style_weekly_cases.png` and, beside it, a CSV of the weekly counts
+both raw and as plotted.
+
+```sh
+Rscript scripts/figure_cdc_style.R                     # defaults: --date=report --cases=all --smooth=spline
+Rscript scripts/figure_cdc_style.R --cases=cp --out=figures/cdc_style_weekly_cases_cp
+```
+
+It is an **approximation of CDC's figure, not a copy**. CDC cites no data source
+for those curves and calls them "approximate". With the defaults (all case
+definitions, by week of report, smoothed):
+
+| Country | This figure | CDC figure (read by eye) |
+|---|---|---|
+| Liberia | Peak 571/week raw (489 smoothed), week of 8 Sep 2014 | About 565, mid-to-late September 2014 |
+| Sierra Leone | Peak 734/week raw (642 smoothed), early November 2014; about 300/week in early 2015 | About 595, early November 2014; about 80–100/week in early 2015 |
+| Guinea | Never above 210/week raw | A spike to about 310 in October 2014 |
+
+How to read the differences:
+- **Sierra Leone in 2015.** CDC's level matches confirmed and probable cases
+  (`--cases=cp`). Garske's many suspected Sierra Leone cases raise the default
+  curve.
+- **Guinea's October 2014 spike.** It appears in no source held here: no series
+  in this archive puts Guinea above about 215 cases a week.
+- **Missing report dates.** 5,992 cases without a report date are left out by
+  default, including 2,165 of Liberia's 8,130 (27%). The caption states this,
+  and `--date=onset` avoids it by counting by onset date instead.
 
 ## Licence
 

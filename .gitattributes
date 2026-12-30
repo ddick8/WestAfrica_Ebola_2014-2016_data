@@ -12,3 +12,4 @@
 # as received, and several upstream files are CRLF. Line-ending normalisation
 # would silently rewrite them, breaking the checksums and the archive's point.
 raw/** -text
+*.png binary
