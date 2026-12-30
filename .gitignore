@@ -1,0 +1,12 @@
+# The full Rivers tarball (66 MB) is fetched but not committed; its sha256 is in
+# raw/MANIFEST.csv and its West Africa data files are committed under extract/.
+raw/rivers_github_ebola/*.tar.gz
+# interrupted downloads
+*.part
+__pycache__/
+*.pyc
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+Thumbs.db

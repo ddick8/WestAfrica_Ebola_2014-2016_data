@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.csv text eol=lf
+*.md  text eol=lf
+*.py  text eol=lf
+*.R   text eol=lf
+*.pdf binary
+*.xlsx binary
+*.xls binary
+*.gz binary
+
+# raw/ must round-trip byte-for-byte: its manifests hold checksums of the bytes
+# as received, and several upstream files are CRLF. Line-ending normalisation
+# would silently rewrite them, breaking the checksums and the archive's point.
+raw/** -text

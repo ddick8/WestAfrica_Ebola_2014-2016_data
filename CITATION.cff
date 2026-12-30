@@ -1,0 +1,75 @@
+cff-version: 1.2.0
+title: "West Africa Ebola epidemic 2013-2016: source data archive"
+message: >-
+  If you use this archive, cite it and, above all, the primary source(s) you
+  use, listed under references below and in SOURCES.md. Each source keeps its
+  publisher's licence; see LICENSE and SOURCES.md.
+type: dataset
+authors:
+  - family-names: Dick
+    given-names: David
+    alias: ddick8
+abstract: >-
+  The publicly available case data for the 2013-2016 Ebola virus disease
+  epidemic in Guinea, Liberia and Sierra Leone, held byte-exact with recorded
+  checksums and per-source provenance: the WHO VHF database line list released
+  by Garske et al. (2017), the Sierra Leone line list of Fang et al. (2016), the
+  WHO situation-report national series and the OCHA ROWCA sub-national series
+  (both via HDX), Caitlin Rivers' digitised ministry reports, and WHO's final
+  situation report. A redistribution of third-party data; nothing here is new
+  observation.
+keywords:
+  - Ebola
+  - Ebola virus disease
+  - West Africa
+  - Guinea
+  - Liberia
+  - Sierra Leone
+  - line list
+  - outbreak
+  - epidemiology
+references:
+  - type: article
+    title: "Heterogeneities in the case fatality ratio in the West African Ebola outbreak 2013-2016"
+    authors:
+      - family-names: Garske
+        given-names: Tini
+      - name: "et al."
+    journal: "Philosophical Transactions of the Royal Society B"
+    volume: 372
+    issue: 1721
+    year: 2017
+    doi: 10.1098/rstb.2016.0308
+  - type: article
+    title: "Transmission dynamics of Ebola virus disease and intervention effectiveness in Sierra Leone"
+    authors:
+      - family-names: Fang
+        given-names: Li-Qun
+      - name: "et al."
+    journal: "Proceedings of the National Academy of Sciences"
+    volume: 113
+    issue: 16
+    year: 2016
+    doi: 10.1073/pnas.1518587113
+  - type: dataset
+    title: "Sub-national time series data on Ebola cases and deaths in Guinea, Liberia, Sierra Leone, Nigeria, Senegal and Mali since March 2014"
+    authors:
+      - name: "OCHA Regional Office for West and Central Africa (ROWCA)"
+    url: "https://data.humdata.org/dataset/rowca-ebola-cases"
+  - type: dataset
+    title: "Number of Ebola Cases and Deaths in Affected Countries"
+    authors:
+      - name: "World Health Organization"
+    url: "https://data.humdata.org/dataset/ebola-cases-2014"
+  - type: dataset
+    title: "Data for the 2014 ebola outbreak in West Africa"
+    authors:
+      - family-names: Rivers
+        given-names: Caitlin
+    url: "https://github.com/cmrivers/ebola"
+    commit: ddcbf44475a84b324ad8ca0c075784d070e70d37
+  - type: report
+    title: "Ebola virus disease situation report, 10 June 2016"
+    authors:
+      - name: "World Health Organization"
+    url: "https://iris.who.int/handle/10665/208883"
